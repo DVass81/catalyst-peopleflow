@@ -1,0 +1,105 @@
+{
+  "tenant": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "Northstar Fabrication Group",
+    "timezone": "America/New_York",
+    "locations": ["Plant A — Cleveland", "Plant B — Toledo", "Remote — US"]
+  },
+  "departments": ["Human Resources", "Information Technology", "Safety", "Payroll", "Facilities", "Operations"],
+  "employees": [
+    {
+      "id": "emp-ava",
+      "name": "Ava Martinez",
+      "initials": "AM",
+      "position": "Production Welder II",
+      "department": "Operations",
+      "location": "Plant A — Cleveland",
+      "manager": "Marcus Lee",
+      "start_date": "2026-07-27",
+      "employment_type": "Full-time",
+      "work_arrangement": "On-site",
+      "workflow": "Production Welder Onboarding",
+      "status": "At risk"
+    },
+    {
+      "id": "emp-noah",
+      "name": "Noah Williams",
+      "initials": "NW",
+      "position": "Quality Engineer",
+      "department": "Quality",
+      "location": "Plant B — Toledo",
+      "manager": "Priya Shah",
+      "start_date": "2026-07-29",
+      "employment_type": "Full-time",
+      "work_arrangement": "Hybrid",
+      "workflow": "Office Employee Onboarding",
+      "status": "On track"
+    },
+    {
+      "id": "emp-maya",
+      "name": "Maya Chen",
+      "initials": "MC",
+      "position": "Data Analyst",
+      "department": "Finance",
+      "location": "Remote — US",
+      "manager": "Daniel Brooks",
+      "start_date": "2026-08-03",
+      "employment_type": "Full-time",
+      "work_arrangement": "Remote",
+      "workflow": "Remote Employee Onboarding",
+      "status": "On track"
+    },
+    {
+      "id": "emp-liam",
+      "name": "Liam O'Connor",
+      "initials": "LO",
+      "position": "Maintenance Contractor",
+      "department": "Facilities",
+      "location": "Plant A — Cleveland",
+      "manager": "Elena Ruiz",
+      "start_date": "2026-07-25",
+      "employment_type": "Contractor",
+      "work_arrangement": "On-site",
+      "workflow": "Contractor Onboarding",
+      "status": "Blocked"
+    },
+    {
+      "id": "emp-sofia",
+      "name": "Sofia Johnson",
+      "initials": "SJ",
+      "position": "Customer Operations Specialist",
+      "department": "Customer Operations",
+      "location": "Plant B — Toledo",
+      "manager": "Priya Shah",
+      "start_date": "2026-08-10",
+      "employment_type": "Full-time",
+      "work_arrangement": "Hybrid",
+      "workflow": "Office Employee Onboarding",
+      "status": "On track"
+    }
+  ],
+  "tasks": [
+    {"id":"t01","employee_id":"emp-ava","title":"Confirm signed offer","department":"Human Resources","owner":"Jordan Kim","due_date":"2026-07-20","required":true,"blocking":true,"status":"Completed","stage":"Preboarding","completed_at":"2026-07-18 09:42"},
+    {"id":"t02","employee_id":"emp-ava","title":"Create Microsoft 365 account","department":"Information Technology","owner":"Alex Morgan","due_date":"2026-07-23","required":true,"blocking":true,"status":"Completed","stage":"Access","completed_at":"2026-07-22 11:16"},
+    {"id":"t03","employee_id":"emp-ava","title":"Verify welding certifications","department":"Safety","owner":"Taylor Reed","due_date":"2026-07-23","required":true,"blocking":true,"status":"In progress","stage":"Compliance","completed_at":null},
+    {"id":"t04","employee_id":"emp-ava","title":"Prepare PPE kit","department":"Safety","owner":"Taylor Reed","due_date":"2026-07-24","required":true,"blocking":true,"status":"Ready","stage":"Equipment","completed_at":null},
+    {"id":"t05","employee_id":"emp-ava","title":"Prepare badge and locker","department":"Facilities","owner":"Elena Ruiz","due_date":"2026-07-24","required":true,"blocking":false,"status":"Ready","stage":"Equipment","completed_at":null},
+    {"id":"t06","employee_id":"emp-ava","title":"Schedule plant safety orientation","department":"Safety","owner":"Taylor Reed","due_date":"2026-07-25","required":true,"blocking":true,"status":"Blocked","stage":"First day","completed_at":null},
+    {"id":"t07","employee_id":"emp-ava","title":"Assign seven-day supervisor review","department":"Operations","owner":"Marcus Lee","due_date":"2026-08-03","required":true,"blocking":false,"status":"Blocked","stage":"First week","completed_at":null},
+    {"id":"t08","employee_id":"emp-noah","title":"Confirm signed offer","department":"Human Resources","owner":"Jordan Kim","due_date":"2026-07-22","required":true,"blocking":true,"status":"Completed","stage":"Preboarding","completed_at":"2026-07-21 14:03"},
+    {"id":"t09","employee_id":"emp-noah","title":"Provision engineering software","department":"Information Technology","owner":"Alex Morgan","due_date":"2026-07-27","required":true,"blocking":true,"status":"In progress","stage":"Access","completed_at":null},
+    {"id":"t10","employee_id":"emp-noah","title":"Prepare workstation","department":"Facilities","owner":"Elena Ruiz","due_date":"2026-07-27","required":true,"blocking":false,"status":"Completed","stage":"Equipment","completed_at":"2026-07-22 15:40"},
+    {"id":"t11","employee_id":"emp-maya","title":"Ship configured laptop","department":"Information Technology","owner":"Alex Morgan","due_date":"2026-07-29","required":true,"blocking":true,"status":"Ready","stage":"Equipment","completed_at":null},
+    {"id":"t12","employee_id":"emp-maya","title":"Send remote first-day guide","department":"Human Resources","owner":"Jordan Kim","due_date":"2026-07-30","required":true,"blocking":false,"status":"Completed","stage":"Preboarding","completed_at":"2026-07-22 10:25"},
+    {"id":"t13","employee_id":"emp-liam","title":"Verify contractor insurance","department":"Safety","owner":"Taylor Reed","due_date":"2026-07-21","required":true,"blocking":true,"status":"Ready","stage":"Compliance","completed_at":null},
+    {"id":"t14","employee_id":"emp-liam","title":"Issue temporary access badge","department":"Facilities","owner":"Elena Ruiz","due_date":"2026-07-24","required":true,"blocking":true,"status":"Blocked","stage":"Access","completed_at":null},
+    {"id":"t15","employee_id":"emp-sofia","title":"Create customer platform access","department":"Information Technology","owner":"Alex Morgan","due_date":"2026-08-06","required":true,"blocking":true,"status":"Ready","stage":"Access","completed_at":null}
+  ],
+  "templates": [
+    {"name":"Production Welder Onboarding","version":4,"stages":6,"tasks":21,"status":"Published"},
+    {"name":"Office Employee Onboarding","version":3,"stages":5,"tasks":16,"status":"Published"},
+    {"name":"Remote Employee Onboarding","version":2,"stages":5,"tasks":18,"status":"Published"},
+    {"name":"Contractor Onboarding","version":5,"stages":4,"tasks":12,"status":"Published"}
+  ]
+}
+

@@ -1,0 +1,20 @@
+{
+  "name": "catalyst-peopleflow",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.13.0",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @catalyst/web",
+    "build": "npm run build --workspace @catalyst/web",
+    "lint": "npm run lint --workspace @catalyst/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run generate --workspace @catalyst/database",
+    "db:migrate": "npm run migrate --workspace @catalyst/database",
+    "pilot": "streamlit run apps/pilot-streamlit/streamlit_app.py"
+  }
+}
