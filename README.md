@@ -4,6 +4,20 @@ Catalyst PeopleFlow is an employee onboarding orchestration platform for coordin
 
 > **Public demo safety:** This repository and its Streamlit pilot use synthetic data only. Never enter real employee information, credentials, payroll data, medical information, government identifiers, or confidential company documents into the public pilot.
 
+## Phase 1 product pilot
+
+The public pilot is an interactive product story, not a static dashboard. It includes:
+
+- a decision-ready Day One command center
+- explainable employee readiness dossiers
+- a priority and dependency-aware task cockpit
+- deterministic prerequisite unlocking and audit events
+- a preview-first synthetic workflow launch center
+- a versioned workflow studio with publish validation
+- a trust center covering security posture, audit evidence, and integration boundaries
+
+All mutations are session-only and can be restored with **Reset synthetic demo**.
+
 ## Repository
 
 - `apps/pilot-streamlit` — public, session-only product validation pilot
@@ -24,6 +38,13 @@ pip install -r apps/pilot-streamlit/requirements.txt
 streamlit run apps/pilot-streamlit/streamlit_app.py
 ```
 
+Run the pilot behavior and interaction checks:
+
+```powershell
+Set-Location apps/pilot-streamlit
+py -3.12 -m unittest test_demo_domain.py test_streamlit_app.py -v
+```
+
 ## Run the production web application
 
 ```powershell
@@ -36,4 +57,3 @@ npm.cmd run dev
 The production application fails closed when Clerk or PostgreSQL configuration is absent. Development-only demo identity requires `CATALYST_DEMO_MODE=true` and cannot be enabled in production.
 
 See [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
