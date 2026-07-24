@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { AutomationAdmin, KnowledgeAdmin } from "./intelligence-admin";
 import { RecruitingCommandCenter } from "./recruiting-command-center";
 
@@ -66,7 +67,10 @@ export function Workspace() {
   return (
     <div className="shell">
       <aside className="sidebar" aria-label="Primary navigation">
-        <div className="brand"><span className="brandMark">◈</span>Catalyst</div>
+        <div className="brand">
+          <Image className="brandMark" src="/brand/catalyst-innovations-mark.svg" alt="" width={42} height={42} priority />
+          <span className="brandWordmark"><strong>Catalyst</strong><small>Innovations</small></span>
+        </div>
         <div className="pilotLabel">PEOPLEFLOW</div>
         <nav className="nav">{(["Dashboard", "Recruiting", "People", "Tasks", "Templates", "Knowledge", "Automation", "Audit"] as View[]).map((item) => <button key={item} className={view === item ? "active" : ""} onClick={() => setView(item)}>{item}</button>)}</nav>
         <div className="profile">{snapshot?.tenant.name ?? "Organization workspace"}<strong>HR Administrator</strong></div>

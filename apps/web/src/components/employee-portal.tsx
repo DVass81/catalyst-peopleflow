@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 type PortalView = "Home" | "Tasks" | "Concierge" | "Help";
@@ -295,10 +296,11 @@ export function EmployeePortal() {
   return (
     <div className="employeeShell">
       <header className="employeeHeader">
-        <Link className="employeeBrand" href="/employee" aria-label="Catalyst PeopleFlow employee home">
-          <span className="employeeBrandMark">C</span>
-          <span>
-            Catalyst
+        <Link className="employeeBrand" href="/employee" aria-label="Catalyst Innovations PeopleFlow employee home">
+          <Image className="employeeBrandMark" src="/brand/catalyst-innovations-mark.svg" alt="" width={38} height={38} priority />
+          <span className="employeeBrandWordmark">
+            <span className="employeeBrandName">Catalyst</span>
+            <span className="employeeBrandDivision">Innovations</span>
             <small>PeopleFlow</small>
           </span>
         </Link>

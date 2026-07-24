@@ -3,8 +3,11 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Catalyst PeopleFlow",
+  title: "PeopleFlow | Catalyst Innovations",
   description: "Employee onboarding orchestration without the email chase.",
+  icons: {
+    icon: "/brand/catalyst-innovations-mark.svg",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -19,4 +22,3 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     content
   );
 }
-
