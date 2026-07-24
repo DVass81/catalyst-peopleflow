@@ -1,0 +1,38 @@
+{
+  "name": "catalyst-peopleflow",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.13.0",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "overrides": {
+    "@opentelemetry/core": "2.8.0",
+    "@trigger.dev/core": {
+      "socket.io": "4.8.3",
+      "socket.io-client": "4.8.3"
+    },
+    "next": {
+      "postcss": "8.5.22",
+      "sharp": "0.35.3"
+    }
+  },
+  "devDependencies": {
+    "@trigger.dev/sdk": "^4.0.4",
+    "next": "^15.5.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @catalyst/web",
+    "build": "npm run build --workspace @catalyst/web",
+    "lint": "npm run lint --workspace @catalyst/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run generate --workspace @catalyst/database",
+    "db:migrate": "npm run migrate --workspace @catalyst/database",
+    "db:migrate:deploy": "npm run migrate:deploy --workspace @catalyst/database",
+    "db:seed": "npm run seed --workspace @catalyst/database",
+    "pilot": "streamlit run apps/pilot-streamlit/streamlit_app.py",
+    "trigger:dev": "npm run trigger:dev --workspace @catalyst/web"
+  }
+}

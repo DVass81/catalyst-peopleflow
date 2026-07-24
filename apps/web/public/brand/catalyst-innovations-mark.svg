@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Catalyst Innovations</title>
+  <defs>
+    <linearGradient id="silver" x1="8" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3F5F7"/>
+      <stop offset=".52" stop-color="#C9CED6"/>
+      <stop offset="1" stop-color="#9CA5B1"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="17" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#367FC4"/>
+      <stop offset=".58" stop-color="#1F5A9C"/>
+      <stop offset="1" stop-color="#153B69"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#silver)" d="M32 2 59 17.5 47.5 24 32 15.2 16.5 24v18L32 50.8 47.5 42 59 48.5 32 64 5 48.5v-31L32 2Z"/>
+  <path fill="url(#blue)" d="m32 17.8 15.7 9-8.6 5L32 27.7l-7.2 4.1v8.4l7.2 4.1 7.2-4.1 8.6 5L32 54.2l-15.7-9V27l15.7-9.2Z"/>
+  <path fill="#43A0E5" d="m24.8 31.8 7.2-4.1v16.6l-7.2-4.1v-8.4Z"/>
+  <path fill="#0B1A2C" d="m32 27.7 7.2 4.1v8.4L32 44.3V27.7Z"/>
+</svg>
