@@ -10,10 +10,14 @@
   "overrides": {
     "@trigger.dev/core": {
       "socket.io": "4.8.3"
+    },
+    "next": {
+      "postcss": "8.5.22"
     }
   },
   "devDependencies": {
-    "@trigger.dev/sdk": "^4.0.4"
+    "@trigger.dev/sdk": "^4.0.4",
+    "next": "^15.5.0"
   },
   "scripts": {
     "dev": "npm run dev --workspace @catalyst/web",
