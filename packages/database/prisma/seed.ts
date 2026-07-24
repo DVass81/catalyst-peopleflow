@@ -166,13 +166,41 @@ async function seed(): Promise<void> {
         startDateAnchor: employee.startDate,
         tasks: {
           create: [
-            { tenantId: TENANT_ID, templateTaskKey: "confirm-offer", title: "Confirm signed offer", stage: "Preboarding", ownerRole: "HR_ADMIN", dueDate: new Date("2026-07-20"), required: true, blocking: true, state: TaskState.COMPLETED, completedAt: new Date() },
-            { tenantId: TENANT_ID, templateTaskKey: "verify-certification", title: "Verify welding certifications", stage: "Compliance", ownerRole: "SAFETY_ADMIN", dueDate: new Date("2026-07-24"), required: true, blocking: true, state: TaskState.READY }
-            ,
-            { tenantId: TENANT_ID, templateTaskKey: "review-day-one-plan", title: "Review your Day One arrival plan", stage: "Employee preparation", ownerRole: "EMPLOYEE", dueDate: new Date("2026-07-26"), required: true, blocking: false, employeeVisible: true, state: TaskState.READY }
-          ]
-        }
-      }
+            {
+              templateTaskKey: "confirm-offer",
+              title: "Confirm signed offer",
+              stage: "Preboarding",
+              ownerRole: "HR_ADMIN",
+              dueDate: new Date("2026-07-20"),
+              required: true,
+              blocking: true,
+              state: TaskState.COMPLETED,
+              completedAt: new Date(),
+            },
+            {
+              templateTaskKey: "verify-certification",
+              title: "Verify welding certifications",
+              stage: "Compliance",
+              ownerRole: "SAFETY_ADMIN",
+              dueDate: new Date("2026-07-24"),
+              required: true,
+              blocking: true,
+              state: TaskState.READY,
+            },
+            {
+              templateTaskKey: "review-day-one-plan",
+              title: "Review your Day One arrival plan",
+              stage: "Employee preparation",
+              ownerRole: "EMPLOYEE",
+              dueDate: new Date("2026-07-26"),
+              required: true,
+              blocking: false,
+              employeeVisible: true,
+              state: TaskState.READY,
+            },
+          ],
+        },
+      },
     });
   } else {
     await tx.taskInstance.upsert({
@@ -471,7 +499,6 @@ async function seed(): Promise<void> {
           byteSize: Buffer.byteLength(fixture.resume, "utf8"),
           segments: {
             create: fixture.resume.split(/\n\n/).map((content, ordinal) => ({
-              tenantId: TENANT_ID,
               ordinal,
               content,
             })),
