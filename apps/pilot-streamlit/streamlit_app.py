@@ -534,7 +534,7 @@ def render_sidebar() -> str:
             on_click=reset_demo,
             help="Restore every task, employee, and audit event to the original demo state.",
         )
-        st.caption("Pilot release P1.0")
+        st.caption("Pilot release P2.0")
     return page
 
 
