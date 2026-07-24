@@ -26,6 +26,7 @@ class StreamlitPilotTests(unittest.TestCase):
     def test_all_primary_workspaces_render(self) -> None:
         expected_titles = {
             "Command center": "Day One command center",
+            "Recruiting intelligence": "Recruiting evidence command center",
             "People": "Onboarding dossier",
             "Task cockpit": "Task cockpit",
             "Launch center": "Launch center",
@@ -48,6 +49,14 @@ class StreamlitPilotTests(unittest.TestCase):
         }
         self.assertEqual(tasks["t03"]["status"], "Completed")
         self.assertEqual(tasks["t06"]["status"], "Ready")
+        self.assertEqual(len(self.app.exception), 0)
+
+    def test_recruiting_review_is_human_confirmed(self) -> None:
+        self.navigate("Recruiting intelligence")
+        self.button("Confirm cited evidence").click().run(timeout=30)
+
+        reviews = self.app.session_state["recruiting_reviews"]
+        self.assertEqual(reviews["ava-certification"], "Confirmed")
         self.assertEqual(len(self.app.exception), 0)
 
     def test_launch_center_creates_synthetic_employee_once(self) -> None:

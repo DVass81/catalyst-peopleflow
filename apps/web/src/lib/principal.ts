@@ -9,6 +9,11 @@ export interface Principal {
   permissions: Set<string>;
 }
 
+export interface EmployeePrincipal extends Principal {
+  employeeId: string;
+  portalAccessId: string;
+}
+
 export class AccessError extends Error {
   constructor(message: string, readonly status: 401 | 403 | 503) {
     super(message);
@@ -56,3 +61,21 @@ export function requirePermission(principal: Principal, permission: string): voi
   }
 }
 
+export async function requireEmployeePrincipal(): Promise<EmployeePrincipal> {
+  const principal = await requirePrincipal();
+  const access = await withTenant(principal.tenantId, (transaction) =>
+    transaction.employeePortalAccess.findFirst({
+      where: {
+        tenantId: principal.tenantId,
+        userId: principal.actorUserId,
+        status: "ACTIVE",
+        employee: { deletedAt: null },
+      },
+      select: { id: true, employeeId: true },
+    }),
+  );
+  if (!access) {
+    throw new AccessError("Your employee portal access is not active", 403);
+  }
+  return { ...principal, employeeId: access.employeeId, portalAccessId: access.id };
+}

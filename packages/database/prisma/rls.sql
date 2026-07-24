@@ -21,7 +21,16 @@ BEGIN
   FOREACH table_name IN ARRAY ARRAY[
     'Membership','Role','Department','Location','Employee','WorkflowTemplate',
     'TemplateVersion','TaskTemplate','WorkflowInstance','TaskInstance',
-    'TaskDependency','TaskAssignment','AuditEvent','IdempotencyRecord'
+    'TaskDependency','TaskAssignment','AuditEvent','IdempotencyRecord',
+    'EmployeePortalAccess','KnowledgeDocument','KnowledgeDocumentVersion',
+    'KnowledgeChunk','AIConversation','AIInteraction','AIInteractionCitation',
+    'AIActionProposal','EmployeeHelpRequest','NotificationTemplate',
+    'AutomationRule','AutomationRun','NotificationDelivery',
+    'RecruitingConnection','JobRequisition','QualificationCriterion',
+    'Candidate','Application','CandidateDocument','CandidateDocumentSegment',
+    'CandidateEvidenceRun','CandidateEvidenceFinding','CandidateEvidenceCitation',
+    'ScreeningReview','InterviewPlan','RecruitingIntegrationEvent',
+    'RecruitingApproval','HiringHandoff'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', table_name);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', table_name);
@@ -31,4 +40,3 @@ BEGIN
     );
   END LOOP;
 END $$;
-

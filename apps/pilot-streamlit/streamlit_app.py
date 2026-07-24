@@ -37,8 +37,10 @@ from demo_domain import (
 
 
 FIXTURE_PATH = APP_DIR.parent.parent / "fixtures" / "manufacturing-demo.json"
+RECRUITING_FIXTURE_PATH = APP_DIR.parent.parent / "fixtures" / "recruiting-demo.json"
 PAGES = [
     "Command center",
+    "Recruiting intelligence",
     "People",
     "Task cockpit",
     "Launch center",
@@ -60,6 +62,12 @@ def load_fixture() -> dict[str, Any]:
         return json.load(fixture_file)
 
 
+@st.cache_data
+def load_recruiting_fixture() -> dict[str, Any]:
+    with RECRUITING_FIXTURE_PATH.open(encoding="utf-8") as fixture_file:
+        return json.load(fixture_file)
+
+
 def reset_demo() -> None:
     demo, audit = initialize_demo(load_fixture())
     st.session_state.demo = demo
@@ -71,6 +79,9 @@ def reset_demo() -> None:
     st.session_state.action_notice = "Synthetic workspace reset."
     st.session_state.action_error = ""
     st.session_state.workflow_validation = False
+    st.session_state.selected_candidate_id = "candidate-ava"
+    st.session_state.recruiting_reviews = {}
+    st.session_state.recruiting_handoff_previewed = False
 
 
 def go_to(page: str, employee_id: str | None = None, task_id: str | None = None) -> None:
@@ -120,6 +131,21 @@ def handle_launch(scenario_id: str) -> None:
         f"{employee['name']}'s onboarding launched from an immutable template version."
     )
     st.session_state.action_error = ""
+
+
+def handle_evidence_review(finding_id: str, decision: str) -> None:
+    st.session_state.recruiting_reviews[finding_id] = decision
+    st.session_state.action_notice = (
+        "Human evidence review recorded in the synthetic audit trail."
+    )
+    st.session_state.action_error = ""
+
+
+def handle_handoff_preview() -> None:
+    st.session_state.recruiting_handoff_previewed = True
+    st.session_state.action_notice = (
+        "Onboarding handoff preview created. No employee or workflow was launched."
+    )
 
 
 if "demo" not in st.session_state:
@@ -276,6 +302,41 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover { border-color:#b9cbc2 !im
 .progress-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#0c6a53,#55ac8a); }
 .progress-fill.risk { background:linear-gradient(90deg,#b45d24,#d99b43); }
 
+.recruit-hero {
+  position:relative; overflow:hidden; display:flex; justify-content:space-between; gap:1.25rem; align-items:flex-end;
+  padding:1.35rem 1.5rem; border-radius:20px; color:#fff; background:linear-gradient(122deg,#112f27,#185542 65%,#1f785d);
+  box-shadow:0 18px 44px rgba(18,61,50,.17); margin:.25rem 0 1rem;
+}
+.recruit-hero:after { content:""; position:absolute; width:230px; height:230px; right:-70px; top:-125px; border:42px solid rgba(126,218,179,.11); border-radius:50%; }
+.recruit-hero strong { display:block; color:#fff; font:800 2.35rem 'Manrope'; }
+.recruit-hero p { color:#c5dcd2; max-width:520px; margin:.3rem 0 0; font-size:.8rem; }
+.recruit-hero-stats { display:flex; gap:.6rem; position:relative; z-index:1; }
+.recruit-hero-stats div { min-width:105px; padding:.72rem .8rem; border:1px solid rgba(255,255,255,.13); border-radius:12px; background:rgba(255,255,255,.065); }
+.recruit-hero-stats strong { font-size:1.25rem; }
+.recruit-hero-stats span { color:#b8d4c8; font-size:.63rem; }
+.recruit-guardrail { border:1px solid #add0c1; border-left:4px solid #177054; border-radius:11px; padding:.75rem .9rem; color:#315a4b; background:#edf8f3; font-size:.74rem; margin-bottom:.9rem; }
+.funnel-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:.65rem; margin:.5rem 0 1.1rem; }
+.funnel-card { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:13px; padding:.75rem .85rem; background:rgba(255,255,255,.9); }
+.funnel-card:after { content:""; position:absolute; left:0; bottom:0; height:4px; width:var(--width); background:linear-gradient(90deg,#287a5e,#74b99d); }
+.funnel-name { color:var(--subtle); font-size:.61rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.funnel-count { color:var(--ink); font:800 1.25rem 'Manrope'; margin-top:.15rem; }
+.candidate-dossier { border:1px solid var(--line); border-radius:18px; padding:1.15rem; background:linear-gradient(145deg,#fff,#f1f6f3); box-shadow:var(--shadow); }
+.candidate-dossier h3 { margin:.45rem 0 .1rem !important; font-size:1.25rem !important; }
+.candidate-meta { color:var(--muted); font-size:.7rem; margin-bottom:.9rem; }
+.resume-panel { border:1px solid #dae5e0; border-radius:12px; padding:.9rem; background:#fff; color:#3f554c; font-size:.74rem; line-height:1.62; }
+.resume-label { color:var(--green); font-size:.59rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; margin-bottom:.45rem; }
+.evidence-card { border:1px solid #dbe6e1; border-radius:15px; padding:1rem; background:rgba(255,255,255,.94); margin-bottom:.7rem; }
+.evidence-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; }
+.evidence-head h3 { margin:.18rem 0 0 !important; font-size:.91rem !important; }
+.evidence-copy { color:#50645b; font-size:.72rem; line-height:1.5; margin:.7rem 0; }
+.evidence-quote { border-left:3px solid #5fa98d; border-radius:0 8px 8px 0; padding:.62rem .75rem; color:#315347; background:#f5faf7; font-size:.7rem; }
+.evidence-empty { border-radius:8px; padding:.6rem .72rem; color:#725519; background:#fff7e6; font-size:.68rem; }
+.review-chip { display:inline-block; margin-top:.65rem; border-radius:999px; padding:.35rem .6rem; color:#1f624d; background:#e2f3eb; font-size:.64rem; font-weight:800; }
+.status.meets { background:var(--mint); color:#176047; }
+.status.does-not-meet { background:var(--red-bg); color:#94394a; }
+.status.unclear { background:var(--amber-bg); color:#8b530d; }
+.integration-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin-top:.9rem; }
+
 .dossier {
   display:grid; grid-template-columns:1.3fr .85fr; gap:1.25rem; padding:1.35rem; border:1px solid var(--line); border-radius:21px;
   background:linear-gradient(145deg,#fff 0%,#f1f6f2 100%); box-shadow:var(--shadow); margin:.55rem 0 1rem;
@@ -352,6 +413,9 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover { border-color:#b9cbc2 !im
   .stage-count { grid-column:2; text-align:left; }
   .audit-line { grid-template-columns:1fr; gap:.25rem; }
   .hero { min-height:290px; }
+  .recruit-hero { display:grid; align-items:start; }
+  .recruit-hero-stats { flex-wrap:wrap; }
+  .funnel-grid { grid-template-columns:repeat(2,1fr); }
 }
 @media (max-width: 600px) {
   html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
@@ -372,6 +436,9 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover { border-color:#b9cbc2 !im
   .readiness-ring { width:88px; height:88px; }
   .readiness-ring:before { width:66px; height:66px; }
   .inspector-grid { grid-template-columns:1fr; }
+  .recruit-hero-stats, .integration-strip { display:grid; grid-template-columns:1fr; width:100%; }
+  .recruit-hero-stats div { min-width:0; }
+  .funnel-grid { grid-template-columns:1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
@@ -659,6 +726,158 @@ def render_command_center() -> None:
                 unsafe_allow_html=True,
             )
         st.markdown("</div>", unsafe_allow_html=True)
+
+
+def render_recruiting_intelligence() -> None:
+    recruiting = load_recruiting_fixture()
+    candidates = recruiting["candidates"]
+    reviews = st.session_state.recruiting_reviews
+    unresolved = sum(
+        1
+        for candidate in candidates
+        for finding in candidate["findings"]
+        if finding["id"] not in reviews
+    )
+    unclear_required = sum(
+        1
+        for candidate in candidates
+        for finding in candidate["findings"]
+        if finding["importance"] == "Required"
+        and finding["decision"] == "UNCLEAR"
+    )
+
+    page_header(
+        "ATS-connected intelligence",
+        "Recruiting evidence command center",
+        "A synthetic, evidence-first recruiting workspace where AI extracts cited facts and people retain every candidate decision.",
+    )
+    st.markdown(
+        f"""
+        <div class="recruit-hero">
+          <div>
+            <div class="hero-kicker">Needs attention now</div>
+            <strong>{unresolved}</strong>
+            <p>criterion findings still need a recruiter decision. No candidate is ranked, recommended, advanced, or rejected by this demonstration.</p>
+          </div>
+          <div class="recruit-hero-stats">
+            <div><strong>{len(candidates)}</strong><span>synthetic applicants</span></div>
+            <div><strong>{unclear_required}</strong><span>required criteria unclear</span></div>
+            <div><strong>0</strong><span>AI dispositions</span></div>
+          </div>
+        </div>
+        <div class="recruit-guardrail"><strong>Decision boundary:</strong> every finding is tied to an approved criterion and authorized document passage. Missing evidence stays UNCLEAR. Only a human recruiter can make a disposition.</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    stage_counts = recruiting["stage_counts"]
+    max_stage = max(stage_counts.values())
+    funnel_cards = "".join(
+        f'<div class="funnel-card" style="--width:{max(8, round(count / max_stage * 100))}%"><div class="funnel-name">{safe(stage)}</div><div class="funnel-count">{count}</div></div>'
+        for stage, count in stage_counts.items()
+    )
+    st.markdown(
+        f'<div class="section-header"><div><h2>Recruiting funnel</h2><p>Stage volume remains synchronized from the external ATS.</p></div>{status_badge("Synthetic")}</div><div class="funnel-grid">{funnel_cards}</div>',
+        unsafe_allow_html=True,
+    )
+
+    candidate_ids = [candidate["id"] for candidate in candidates]
+    candidate_names = {candidate["id"]: candidate["name"] for candidate in candidates}
+    if st.session_state.selected_candidate_id not in candidate_ids:
+        st.session_state.selected_candidate_id = candidate_ids[0]
+    selected_id = st.selectbox(
+        "Candidate evidence workspace",
+        candidate_ids,
+        format_func=lambda candidate_id: candidate_names[candidate_id],
+        key="selected_candidate_id",
+    )
+    candidate = next(item for item in candidates if item["id"] == selected_id)
+
+    document_column, evidence_column = st.columns([.9, 1.45], gap="large")
+    with document_column:
+        st.markdown(
+            f"""
+            <div class="candidate-dossier">
+              <div class="eyebrow">Authorized candidate document</div>
+              <h3><span class="avatar">{safe(candidate["initials"])}</span>{safe(candidate["name"])}</h3>
+              <div class="candidate-meta">{safe(recruiting["requisition"]["title"])} &middot; {safe(candidate["source"])} &middot; Applied {format_date(candidate["applied"], include_year=True)}</div>
+              <div class="resume-panel">
+                <div class="resume-label">{safe(candidate["document"])}</div>
+                {safe(candidate["summary"])}
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "This pilot intentionally offers no upload control. Production résumés require private storage, malware scanning, extraction, retention controls, and authenticated access."
+        )
+        if candidate["stage"] == "Hired":
+            st.button(
+                "Preview onboarding handoff",
+                type="primary",
+                width="stretch",
+                on_click=handle_handoff_preview,
+            )
+            if st.session_state.recruiting_handoff_previewed:
+                st.info(
+                    "Preview ready: role, location, manager, start date, and onboarding playbook must be confirmed by an authorized reviewer before employee creation."
+                )
+
+    with evidence_column:
+        st.markdown(
+            '<div class="section-header"><div><h2>Qualification evidence matrix</h2><p>Evidence cards replace opaque fit scores.</p></div></div>',
+            unsafe_allow_html=True,
+        )
+        for finding in candidate["findings"]:
+            citation = (
+                f'<div class="evidence-quote">&ldquo;{safe(finding["citation"])}&rdquo;<br><span class="micro-label">Synthetic candidate document</span></div>'
+                if finding["citation"]
+                else '<div class="evidence-empty">No supporting passage found. Absence remains UNCLEAR.</div>'
+            )
+            review = reviews.get(finding["id"])
+            st.markdown(
+                f"""
+                <div class="evidence-card">
+                  <div class="evidence-head">
+                    <div><div class="micro-label">{safe(finding["importance"])}</div><h3>{safe(finding["criterion"])}</h3></div>
+                    {status_badge(finding["decision"])}
+                  </div>
+                  <div class="evidence-copy">{safe(finding["rationale"])} &middot; Evidence confidence {finding["confidence"]}%</div>
+                  <div class="progress-track"><div class="progress-fill" style="width:{finding["confidence"]}%"></div></div>
+                  {citation}
+                  {f'<div class="review-chip">Human review: {safe(review)}</div>' if review else ''}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if not review:
+                confirm_column, more_info_column = st.columns(2)
+                confirm_column.button(
+                    "Confirm cited evidence",
+                    key=f"confirm-{finding['id']}",
+                    width="stretch",
+                    on_click=handle_evidence_review,
+                    args=(finding["id"], "Confirmed"),
+                )
+                more_info_column.button(
+                    "Need more information",
+                    key=f"more-{finding['id']}",
+                    width="stretch",
+                    on_click=handle_evidence_review,
+                    args=(finding["id"], "Needs more information"),
+                )
+
+    st.markdown(
+        """
+        <div class="integration-strip">
+          <div class="integration"><div class="micro-label">Source of record</div><div class="integration-name">CSV + signed webhook</div><div class="integration-detail">Greenhouse and Lever use the same normalized adapter contract.</div></div>
+          <div class="integration"><div class="micro-label">Partner gate</div><div class="integration-name">Indeed + LinkedIn locked</div><div class="integration-detail">Activation requires an approved partner agreement and certified adapter.</div></div>
+          <div class="integration"><div class="micro-label">Governance</div><div class="integration-name">200-case evaluation suite</div><div class="integration-detail">Prompt, model, rubric, citations, reviewer decisions, and costs are versioned.</div></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_people() -> None:
@@ -1309,6 +1528,8 @@ if st.session_state.get("action_error"):
 
 if page == "Command center":
     render_command_center()
+elif page == "Recruiting intelligence":
+    render_recruiting_intelligence()
 elif page == "People":
     render_people()
 elif page == "Task cockpit":

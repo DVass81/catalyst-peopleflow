@@ -4,6 +4,7 @@ import {
   calculateReadiness,
   completeTask,
   launchWorkflow,
+  startTask,
   type EmployeeSnapshot,
   type PublishedTemplateVersion,
   validateTemplate,
@@ -58,6 +59,7 @@ const template: PublishedTemplateVersion = {
       dueOffsetDays: 2,
       required: false,
       blocking: false,
+      employeeVisible: true,
       dependencies: [],
     },
   ],
@@ -104,6 +106,28 @@ describe("workflow domain", () => {
     ).toThrowError(WorkflowRuleError);
   });
 
+  it("lets employees start only visible ready tasks", () => {
+    const workflow = launched();
+    const employeeTask = workflow.tasks[2]!;
+    const updated = startTask({
+      workflow,
+      taskId: employeeTask.id,
+      expectedVersion: employeeTask.version,
+      actorId: "employee-user",
+      now: "2026-07-23T10:00:00.000Z",
+    });
+    expect(updated.tasks[2]).toMatchObject({ state: "IN_PROGRESS", version: 2 });
+    expect(() =>
+      startTask({
+        workflow,
+        taskId: workflow.tasks[0]!.id,
+        expectedVersion: 1,
+        actorId: "employee-user",
+        now: "2026-07-23T10:00:00.000Z",
+      }),
+    ).toThrowError("not available");
+  });
+
   it("keeps optional tasks outside readiness and blockers authoritative", () => {
     const workflow = launched();
     expect(calculateReadiness(workflow)).toMatchObject({ percentage: 0, designation: "BLOCKED", totalRequired: 2 });
@@ -131,4 +155,3 @@ describe("workflow domain", () => {
     expect(() => validateTemplate(invalid)).toThrowError("cycle");
   });
 });
-

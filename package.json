@@ -15,6 +15,9 @@
     "test": "npm run test --workspaces --if-present",
     "db:generate": "npm run generate --workspace @catalyst/database",
     "db:migrate": "npm run migrate --workspace @catalyst/database",
-    "pilot": "streamlit run apps/pilot-streamlit/streamlit_app.py"
+    "db:migrate:deploy": "npm run migrate:deploy --workspace @catalyst/database",
+    "db:seed": "npm run seed --workspace @catalyst/database",
+    "pilot": "streamlit run apps/pilot-streamlit/streamlit_app.py",
+    "trigger:dev": "npm run trigger:dev --workspace @catalyst/web"
   }
 }

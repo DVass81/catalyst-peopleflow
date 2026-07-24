@@ -42,6 +42,7 @@ export interface TaskTemplateDefinition {
   dueOffsetDays: number;
   required: boolean;
   blocking: boolean;
+  employeeVisible?: boolean;
   dependencies: string[];
   condition?: EqualityCondition;
 }
@@ -65,6 +66,7 @@ export interface TaskInstance {
   dueDateLocked: boolean;
   required: boolean;
   blocking: boolean;
+  employeeVisible: boolean;
   dependencies: string[];
   state: TaskState;
   version: number;
@@ -219,6 +221,7 @@ export function launchWorkflow(input: {
       dueDateLocked: false,
       required: task.required,
       blocking: task.blocking,
+      employeeVisible: task.employeeVisible ?? task.ownerRole === "EMPLOYEE",
       dependencies,
       state: dependencies.length ? "BLOCKED" : "READY",
       version: 1,
@@ -241,6 +244,41 @@ export function launchWorkflow(input: {
         entityId: input.workflowId,
         occurredAt: input.now,
         detail: { templateVersionId: input.template.id, taskCount: tasks.length },
+      },
+    ],
+  };
+}
+
+export function startTask(input: {
+  workflow: WorkflowInstance;
+  taskId: string;
+  expectedVersion: number;
+  actorId: string;
+  now: string;
+}): WorkflowInstance {
+  const target = input.workflow.tasks.find((task) => task.id === input.taskId);
+  if (!target) throw new WorkflowRuleError("Task was not found", "TASK_NOT_FOUND");
+  if (target.version !== input.expectedVersion) {
+    throw new WorkflowRuleError("Task changed; refresh and try again", "VERSION_CONFLICT");
+  }
+  if (!target.employeeVisible || target.state !== "READY") {
+    throw new WorkflowRuleError("Task is not available to start", "TASK_NOT_ACTIONABLE");
+  }
+  return {
+    ...input.workflow,
+    tasks: input.workflow.tasks.map((task) =>
+      task.id === input.taskId
+        ? { ...task, state: "IN_PROGRESS" as const, version: task.version + 1 }
+        : task,
+    ),
+    audit: [
+      ...input.workflow.audit,
+      {
+        event: "task.started",
+        actorId: input.actorId,
+        entityId: input.taskId,
+        occurredAt: input.now,
+        detail: { previousState: target.state },
       },
     ],
   };
@@ -408,4 +446,3 @@ export function applyStartDateChange(input: {
     ],
   };
 }
-

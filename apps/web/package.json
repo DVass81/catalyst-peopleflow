@@ -6,23 +6,34 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "trigger:dev": "trigger.dev dev",
     "lint": "eslint . --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.883.0",
+    "@catalyst/ai": "*",
+    "@catalyst/automation": "*",
     "@catalyst/database": "*",
     "@catalyst/domain": "*",
+    "@catalyst/recruiting": "*",
     "@clerk/nextjs": "^6.31.0",
+    "@trigger.dev/sdk": "^4.0.4",
+    "file-type": "^21.0.0",
+    "mammoth": "^1.10.0",
     "next": "^15.5.0",
+    "pdf-parse": "^1.1.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "resend": "^6.0.2",
     "zod": "^4.1.5"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^22.18.0",
+    "@types/pdf-parse": "^1.1.5",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
     "eslint": "^8.57.1",
@@ -31,4 +42,3 @@
     "vitest": "^3.2.4"
   }
 }
-
