@@ -21,12 +21,11 @@ VALUES (
 )
 ON CONFLICT ("id") DO NOTHING;
 
-INSERT INTO "Department" ("id", "tenantId", "name", "updatedAt")
+INSERT INTO "Department" ("id", "tenantId", "name")
 VALUES (
   '00000000-0000-4000-8000-000000000299',
   '00000000-0000-4000-8000-000000000002',
-  'Should remain isolated',
-  CURRENT_TIMESTAMP
+  'Should remain isolated'
 )
 ON CONFLICT ("id") DO NOTHING;
 
@@ -110,11 +109,10 @@ END $$;
 DO $$
 BEGIN
   BEGIN
-    INSERT INTO "Department" ("tenantId", "name", "updatedAt")
+    INSERT INTO "Department" ("tenantId", "name")
     VALUES (
       '00000000-0000-4000-8000-000000000002',
-      'Cross-tenant insert must fail',
-      CURRENT_TIMESTAMP
+      'Cross-tenant insert must fail'
     );
     RAISE EXCEPTION 'cross-tenant insert unexpectedly succeeded';
   EXCEPTION
