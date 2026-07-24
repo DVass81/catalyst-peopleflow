@@ -1,0 +1,136 @@
+{
+  "requisition": {
+    "id": "req-production-welder",
+    "title": "Production Welder",
+    "department": "Operations",
+    "location": "Plant A — Cleveland",
+    "source": "Synthetic CSV",
+    "criteria": 3
+  },
+  "stage_counts": {
+    "New": 4,
+    "Review": 7,
+    "Interview": 3,
+    "Offer": 1,
+    "Hired": 1
+  },
+  "candidates": [
+    {
+      "id": "candidate-ava",
+      "name": "Ava Martinez",
+      "initials": "AM",
+      "stage": "Review",
+      "source": "Synthetic CSV",
+      "applied": "2026-07-21",
+      "document": "Synthetic résumé — do not replace with real data",
+      "summary": "Production welder with seven years of structural fabrication experience. AWS D1.1 certified. Performed MIG and TIG welding from blueprints and maintained documented first-pass quality above 97%.",
+      "findings": [
+        {
+          "id": "ava-certification",
+          "criterion": "Current welding certification",
+          "importance": "Required",
+          "decision": "MEETS",
+          "confidence": 96,
+          "rationale": "The document explicitly names a job-related AWS welding certification.",
+          "citation": "AWS D1.1 certified welder."
+        },
+        {
+          "id": "ava-process",
+          "criterion": "MIG or TIG production experience",
+          "importance": "Required",
+          "decision": "MEETS",
+          "confidence": 94,
+          "rationale": "The document states direct production experience with both approved processes.",
+          "citation": "Performed MIG and TIG welding from blueprints."
+        },
+        {
+          "id": "ava-blueprint",
+          "criterion": "Blueprint and weld-symbol interpretation",
+          "importance": "Preferred",
+          "decision": "UNCLEAR",
+          "confidence": 42,
+          "rationale": "Blueprint use is mentioned, but weld-symbol interpretation is not independently supported.",
+          "citation": ""
+        }
+      ]
+    },
+    {
+      "id": "candidate-noah",
+      "name": "Noah Williams",
+      "initials": "NW",
+      "stage": "Review",
+      "source": "Synthetic CSV",
+      "applied": "2026-07-22",
+      "document": "Synthetic résumé — do not replace with real data",
+      "summary": "Three years in warehouse operations and one year assisting a fabrication team. Skilled in hand tools, material handling, and safety inspections. Interested in completing formal welding certification.",
+      "findings": [
+        {
+          "id": "noah-certification",
+          "criterion": "Current welding certification",
+          "importance": "Required",
+          "decision": "DOES_NOT_MEET",
+          "confidence": 91,
+          "rationale": "The document explicitly describes certification as future training rather than a current credential.",
+          "citation": "Interested in completing formal welding certification."
+        },
+        {
+          "id": "noah-process",
+          "criterion": "MIG or TIG production experience",
+          "importance": "Required",
+          "decision": "UNCLEAR",
+          "confidence": 34,
+          "rationale": "Fabrication assistance is listed, but the specific welding process and individual work are not stated.",
+          "citation": ""
+        },
+        {
+          "id": "noah-blueprint",
+          "criterion": "Blueprint and weld-symbol interpretation",
+          "importance": "Preferred",
+          "decision": "UNCLEAR",
+          "confidence": 20,
+          "rationale": "No authorized passage supports this criterion.",
+          "citation": ""
+        }
+      ]
+    },
+    {
+      "id": "candidate-maya",
+      "name": "Maya Chen",
+      "initials": "MC",
+      "stage": "Hired",
+      "source": "Synthetic webhook",
+      "applied": "2026-07-18",
+      "document": "Synthetic résumé — do not replace with real data",
+      "summary": "Current AWS Certified Welding Inspector credential and OSHA 30. Eight years of MIG, TIG, and structural welding. Led daily quality checks and mentored four apprentices.",
+      "findings": [
+        {
+          "id": "maya-certification",
+          "criterion": "Current welding certification",
+          "importance": "Required",
+          "decision": "MEETS",
+          "confidence": 97,
+          "rationale": "A current AWS welding credential is explicitly named.",
+          "citation": "Current AWS Certified Welding Inspector credential."
+        },
+        {
+          "id": "maya-process",
+          "criterion": "MIG or TIG production experience",
+          "importance": "Required",
+          "decision": "MEETS",
+          "confidence": 98,
+          "rationale": "The document explicitly states eight years with both processes.",
+          "citation": "Eight years of MIG, TIG, and structural welding."
+        },
+        {
+          "id": "maya-blueprint",
+          "criterion": "Blueprint and weld-symbol interpretation",
+          "importance": "Preferred",
+          "decision": "UNCLEAR",
+          "confidence": 39,
+          "rationale": "Inspection experience alone does not establish the exact preferred criterion.",
+          "citation": ""
+        }
+      ]
+    }
+  ]
+}

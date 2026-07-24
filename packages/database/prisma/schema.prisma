@@ -1,0 +1,1253 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TemplateState {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WorkflowState {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskState {
+  BLOCKED
+  READY
+  IN_PROGRESS
+  PENDING_APPROVAL
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+enum AuditSource {
+  USER
+  SYSTEM
+  INTEGRATION
+  AI
+}
+
+enum PortalAccessStatus {
+  INVITED
+  ACTIVE
+  REVOKED
+}
+
+enum KnowledgeVersionState {
+  PROCESSING
+  READY
+  PUBLISHED
+  RETIRED
+  FAILED
+}
+
+enum ScanState {
+  PENDING
+  CLEAN
+  INFECTED
+  FAILED
+}
+
+enum AIInteractionOutcome {
+  ANSWERED
+  REFUSED
+  ESCALATED
+  ERROR
+}
+
+enum AIActionType {
+  OPEN_TASK
+  START_TASK
+  ACKNOWLEDGE_REMINDER
+  REQUEST_HELP
+  REQUEST_REASSIGNMENT
+}
+
+enum AIActionStatus {
+  PROPOSED
+  CONFIRMED
+  EXECUTED
+  REJECTED
+  EXPIRED
+  FAILED
+}
+
+enum HelpRequestType {
+  GENERAL
+  REASSIGNMENT
+}
+
+enum HelpRequestStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum AutomationTrigger {
+  WORKFLOW_LAUNCHED
+  TASK_DUE
+  START_DATE_APPROACHING
+  BLOCKER_RISK
+  START_DATE_CHANGED
+  DAILY_SUMMARY
+}
+
+enum AutomationAction {
+  ASSIGN_ROLE
+  SEND_REMINDER
+  ESCALATE
+  RESCHEDULE_NOTIFICATIONS
+  SEND_DAILY_SUMMARY
+}
+
+enum AutomationRunStatus {
+  RUNNING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+  DEAD_LETTERED
+}
+
+enum NotificationChannel {
+  EMAIL
+}
+
+enum NotificationState {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+  DEAD_LETTER
+}
+
+enum NotificationTemplateState {
+  DRAFT
+  APPROVED
+  ARCHIVED
+}
+
+enum RecruitingProvider {
+  GENERIC_WEBHOOK
+  GREENHOUSE
+  LEVER
+  CSV
+  INDEED
+  LINKEDIN
+}
+
+enum RecruitingConnectionState {
+  DRAFT
+  ACTIVE
+  DEGRADED
+  DISCONNECTED
+}
+
+enum RequisitionState {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum CriterionImportance {
+  REQUIRED
+  PREFERRED
+}
+
+enum ApplicationStage {
+  NEW
+  REVIEW
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum CandidateDocumentType {
+  RESUME
+  COVER_LETTER
+  CERTIFICATION
+  LICENSE
+  OTHER
+}
+
+enum CandidateDocumentState {
+  PROCESSING
+  READY
+  FAILED
+  QUARANTINED
+}
+
+enum EvidenceDecision {
+  MEETS
+  DOES_NOT_MEET
+  UNCLEAR
+}
+
+enum EvidenceRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ScreeningReviewDecision {
+  CONFIRMED
+  OVERRIDDEN
+  NEEDS_MORE_INFO
+}
+
+enum InterviewPlanState {
+  DRAFT
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
+
+enum IntegrationEventStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  DUPLICATE
+}
+
+enum RecruitingApprovalType {
+  CANDIDATE_STAGE_CHANGE
+  OFFER_TO_ONBOARDING
+  OUTBOUND_COMMUNICATION
+}
+
+enum RecruitingApprovalStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  EXECUTED
+  EXPIRED
+  FAILED
+}
+
+enum HiringHandoffStatus {
+  PREVIEWED
+  APPROVED
+  EXECUTED
+  CANCELLED
+  FAILED
+}
+
+model Tenant {
+  id                         String                 @id @default(uuid()) @db.Uuid
+  clerkOrgId                 String?                @unique
+  name                       String
+  slug                       String                 @unique
+  timezone                   String                 @default("America/New_York")
+  brandName                  String                 @default("Catalyst PeopleFlow")
+  conciergeEnabled           Boolean                @default(false)
+  safeActionsEnabled         Boolean                @default(false)
+  operationsAutopilotEnabled Boolean                @default(false)
+  recruitingIntelligenceEnabled Boolean             @default(false)
+  recruitingSafeActionsEnabled Boolean              @default(false)
+  aiMonthlyTokenBudget       Int                    @default(250000)
+  aiTranscriptRetentionDays  Int                    @default(30)
+  createdAt                  DateTime               @default(now()) @db.Timestamptz
+  updatedAt                  DateTime               @updatedAt @db.Timestamptz
+  memberships                Membership[]
+  roles                      Role[]
+  departments                Department[]
+  locations                  Location[]
+  employees                  Employee[]
+  templates                  WorkflowTemplate[]
+  templateVersions           TemplateVersion[]
+  taskTemplates              TaskTemplate[]
+  workflowInstances          WorkflowInstance[]
+  taskInstances              TaskInstance[]
+  auditEvents                AuditEvent[]
+  idempotencyRecords         IdempotencyRecord[]
+  portalAccess               EmployeePortalAccess[]
+  knowledgeDocuments         KnowledgeDocument[]
+  knowledgeVersions          KnowledgeDocumentVersion[]
+  knowledgeChunks            KnowledgeChunk[]
+  aiConversations            AIConversation[]
+  aiInteractions             AIInteraction[]
+  aiCitations                AIInteractionCitation[]
+  aiActions                  AIActionProposal[]
+  helpRequests               EmployeeHelpRequest[]
+  automationRules            AutomationRule[]
+  automationRuns             AutomationRun[]
+  notificationTemplates      NotificationTemplate[]
+  notificationDeliveries     NotificationDelivery[]
+  recruitingConnections      RecruitingConnection[]
+  jobRequisitions            JobRequisition[]
+  qualificationCriteria      QualificationCriterion[]
+  candidates                 Candidate[]
+  applications               Application[]
+  candidateDocuments         CandidateDocument[]
+  candidateSegments          CandidateDocumentSegment[]
+  candidateEvidenceRuns      CandidateEvidenceRun[]
+  candidateEvidenceFindings  CandidateEvidenceFinding[]
+  candidateEvidenceCitations CandidateEvidenceCitation[]
+  screeningReviews           ScreeningReview[]
+  interviewPlans             InterviewPlan[]
+  recruitingEvents           RecruitingIntegrationEvent[]
+  recruitingApprovals        RecruitingApproval[]
+  hiringHandoffs             HiringHandoff[]
+}
+
+model User {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  clerkUserId          String                 @unique
+  email                String
+  displayName          String
+  createdAt            DateTime               @default(now()) @db.Timestamptz
+  updatedAt            DateTime               @updatedAt @db.Timestamptz
+  memberships          Membership[]
+  auditEvents          AuditEvent[]           @relation("AuditActor")
+  portalAccess         EmployeePortalAccess[]
+  aiInteractions       AIInteraction[]        @relation("AIInteractionActor")
+  publishedKnowledge   KnowledgeDocumentVersion[] @relation("KnowledgePublisher")
+  approvedTemplates    NotificationTemplate[] @relation("NotificationTemplateApprover")
+  screeningReviews     ScreeningReview[]       @relation("ScreeningReviewer")
+  requestedApprovals   RecruitingApproval[]    @relation("RecruitingApprovalRequester")
+  decidedApprovals     RecruitingApproval[]    @relation("RecruitingApprovalDecider")
+  approvedInterviews   InterviewPlan[]         @relation("InterviewPlanApprover")
+}
+
+model Membership {
+  id         String           @id @default(uuid()) @db.Uuid
+  tenantId   String           @db.Uuid
+  userId     String           @db.Uuid
+  clerkOrgId String
+  createdAt  DateTime         @default(now()) @db.Timestamptz
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  roles      MembershipRole[]
+
+  @@unique([tenantId, userId])
+  @@unique([tenantId, id])
+  @@unique([tenantId, clerkOrgId, userId])
+  @@index([userId])
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.Uuid
+  key         String
+  name        String
+  system      Boolean          @default(false)
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  memberships MembershipRole[]
+  permissions RolePermission[]
+
+  @@unique([tenantId, key])
+  @@unique([tenantId, id])
+}
+
+model Permission {
+  id    String           @id @default(uuid()) @db.Uuid
+  key   String           @unique
+  roles RolePermission[]
+}
+
+model MembershipRole {
+  tenantId     String     @db.Uuid
+  membershipId String     @db.Uuid
+  roleId       String     @db.Uuid
+  membership   Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)
+  role         Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, membershipId, roleId])
+  @@index([tenantId, roleId])
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Department {
+  id        String     @id @default(uuid()) @db.Uuid
+  tenantId  String     @db.Uuid
+  name      String
+  active    Boolean    @default(true)
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employees Employee[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, id])
+}
+
+model Location {
+  id        String     @id @default(uuid()) @db.Uuid
+  tenantId  String     @db.Uuid
+  name      String
+  timezone  String
+  active    Boolean    @default(true)
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employees Employee[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, id])
+}
+
+model Employee {
+  id              String             @id @default(uuid()) @db.Uuid
+  tenantId        String             @db.Uuid
+  employeeNumber  String?
+  firstName       String
+  lastName        String
+  preferredName   String?
+  personalEmail   String?
+  position        String
+  departmentId    String             @db.Uuid
+  locationId      String             @db.Uuid
+  managerName     String?
+  startDate       DateTime           @db.Date
+  employmentType  String
+  workArrangement String
+  status          String             @default("PREBOARDING")
+  version         Int                @default(1)
+  deletedAt       DateTime?          @db.Timestamptz
+  createdAt       DateTime           @default(now()) @db.Timestamptz
+  updatedAt       DateTime           @updatedAt @db.Timestamptz
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  department      Department         @relation(fields: [tenantId, departmentId], references: [tenantId, id], onDelete: Restrict)
+  location        Location           @relation(fields: [tenantId, locationId], references: [tenantId, id], onDelete: Restrict)
+  workflows       WorkflowInstance[]
+  portalAccess    EmployeePortalAccess?
+  aiConversations AIConversation[]
+  aiInteractions  AIInteraction[]
+  aiActions       AIActionProposal[]
+  helpRequests    EmployeeHelpRequest[]
+  notifications   NotificationDelivery[]
+  hiringHandoff   HiringHandoff?
+
+  @@unique([tenantId, employeeNumber])
+  @@unique([tenantId, id])
+  @@index([tenantId, startDate])
+  @@index([tenantId, departmentId, status])
+}
+
+model WorkflowTemplate {
+  id          String            @id @default(uuid()) @db.Uuid
+  tenantId    String            @db.Uuid
+  name        String
+  description String?
+  archivedAt  DateTime?         @db.Timestamptz
+  createdAt   DateTime          @default(now()) @db.Timestamptz
+  updatedAt   DateTime          @updatedAt @db.Timestamptz
+  tenant      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  versions    TemplateVersion[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, id])
+}
+
+model TemplateVersion {
+  id          String             @id @default(uuid()) @db.Uuid
+  tenantId    String             @db.Uuid
+  templateId  String             @db.Uuid
+  version     Int
+  state       TemplateState      @default(DRAFT)
+  publishedAt DateTime?          @db.Timestamptz
+  createdAt   DateTime           @default(now()) @db.Timestamptz
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  template    WorkflowTemplate   @relation(fields: [tenantId, templateId], references: [tenantId, id], onDelete: Restrict)
+  tasks       TaskTemplate[]
+  instances   WorkflowInstance[]
+  hiringHandoffs HiringHandoff[]
+
+  @@unique([tenantId, templateId, version])
+  @@unique([tenantId, id])
+  @@index([tenantId, state])
+}
+
+model TaskTemplate {
+  id                String          @id @default(uuid()) @db.Uuid
+  tenantId          String          @db.Uuid
+  templateVersionId String          @db.Uuid
+  key               String
+  title             String
+  stage             String
+  ownerRole         String
+  dueOffsetDays     Int
+  required          Boolean         @default(true)
+  blocking          Boolean         @default(false)
+  employeeVisible   Boolean         @default(false)
+  sortOrder         Int
+  condition         Json?
+  dependencyKeys    String[]
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  templateVersion   TemplateVersion @relation(fields: [tenantId, templateVersionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, templateVersionId, key])
+  @@unique([tenantId, id])
+  @@index([tenantId, templateVersionId, sortOrder])
+}
+
+model WorkflowInstance {
+  id                String          @id @default(uuid()) @db.Uuid
+  tenantId          String          @db.Uuid
+  employeeId        String          @db.Uuid
+  templateVersionId String          @db.Uuid
+  state             WorkflowState   @default(ACTIVE)
+  startDateAnchor   DateTime        @db.Date
+  version           Int             @default(1)
+  createdAt         DateTime        @default(now()) @db.Timestamptz
+  completedAt       DateTime?       @db.Timestamptz
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee          Employee        @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  templateVersion   TemplateVersion @relation(fields: [tenantId, templateVersionId], references: [tenantId, id], onDelete: Restrict)
+  tasks             TaskInstance[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId, state])
+  @@index([tenantId, createdAt])
+}
+
+model TaskInstance {
+  id                 String           @id @default(uuid()) @db.Uuid
+  tenantId           String           @db.Uuid
+  workflowInstanceId String           @db.Uuid
+  templateTaskKey    String
+  title              String
+  stage              String
+  ownerRole          String
+  dueDate            DateTime         @db.Date
+  dueDateLocked      Boolean          @default(false)
+  required           Boolean
+  blocking           Boolean
+  employeeVisible    Boolean          @default(false)
+  state              TaskState
+  version            Int              @default(1)
+  completedAt        DateTime?        @db.Timestamptz
+  completionReason   String?
+  tenant             Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  workflowInstance   WorkflowInstance @relation(fields: [tenantId, workflowInstanceId], references: [tenantId, id], onDelete: Restrict)
+  prerequisites      TaskDependency[] @relation("DependentTask")
+  dependents         TaskDependency[] @relation("PrerequisiteTask")
+  assignments        TaskAssignment[]
+  notifications      NotificationDelivery[]
+
+  @@unique([tenantId, workflowInstanceId, templateTaskKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, state, dueDate])
+  @@index([tenantId, ownerRole, state])
+}
+
+model TaskDependency {
+  tenantId       String       @db.Uuid
+  dependentId    String       @db.Uuid
+  prerequisiteId String       @db.Uuid
+  dependent      TaskInstance @relation("DependentTask", fields: [tenantId, dependentId], references: [tenantId, id], onDelete: Restrict)
+  prerequisite   TaskInstance @relation("PrerequisiteTask", fields: [tenantId, prerequisiteId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, dependentId, prerequisiteId])
+  @@index([tenantId, prerequisiteId])
+}
+
+model TaskAssignment {
+  id         String       @id @default(uuid()) @db.Uuid
+  tenantId   String       @db.Uuid
+  taskId     String       @db.Uuid
+  assigneeId String?      @db.Uuid
+  roleKey    String?
+  assignedAt DateTime     @default(now()) @db.Timestamptz
+  task       TaskInstance @relation(fields: [tenantId, taskId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, assigneeId])
+  @@index([tenantId, roleKey])
+}
+
+model AuditEvent {
+  id          String      @id @default(uuid()) @db.Uuid
+  tenantId    String      @db.Uuid
+  actorUserId String?     @db.Uuid
+  eventType   String
+  entityType  String
+  entityId    String
+  source      AuditSource
+  requestId   String?
+  ipHash      String?
+  previous    Json?
+  next        Json?
+  metadata    Json?
+  occurredAt  DateTime    @default(now()) @db.Timestamptz
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actor       User?       @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, occurredAt(sort: Desc)])
+  @@index([tenantId, entityType, entityId])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  operation    String
+  key          String
+  requestHash  String
+  resourceType String?
+  resourceId   String?
+  responseCode Int?
+  expiresAt    DateTime @db.Timestamptz
+  createdAt    DateTime @default(now()) @db.Timestamptz
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, operation, key])
+  @@index([tenantId, expiresAt])
+}
+
+model EmployeePortalAccess {
+  id                String             @id @default(uuid()) @db.Uuid
+  tenantId          String             @db.Uuid
+  employeeId        String             @db.Uuid
+  userId            String?            @db.Uuid
+  status            PortalAccessStatus @default(INVITED)
+  clerkInvitationId String?
+  invitedAt         DateTime           @default(now()) @db.Timestamptz
+  activatedAt       DateTime?          @db.Timestamptz
+  revokedAt         DateTime?          @db.Timestamptz
+  createdAt         DateTime           @default(now()) @db.Timestamptz
+  updatedAt         DateTime           @updatedAt @db.Timestamptz
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee          Employee           @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  user              User?              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  conversations     AIConversation[]
+
+  @@unique([tenantId, employeeId])
+  @@unique([tenantId, userId])
+  @@unique([tenantId, id])
+  @@index([userId, status])
+}
+
+model KnowledgeDocument {
+  id                    String                     @id @default(uuid()) @db.Uuid
+  tenantId              String                     @db.Uuid
+  title                 String
+  description           String?
+  employeeVisible       Boolean                    @default(false)
+  audienceDepartmentIds String[]                   @default([]) @db.Uuid
+  audienceLocationIds   String[]                   @default([]) @db.Uuid
+  audienceRoleKeys      String[]                   @default([])
+  createdAt             DateTime                   @default(now()) @db.Timestamptz
+  updatedAt             DateTime                   @updatedAt @db.Timestamptz
+  retiredAt             DateTime?                  @db.Timestamptz
+  tenant                Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  versions              KnowledgeDocumentVersion[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeVisible, retiredAt])
+}
+
+model KnowledgeDocumentVersion {
+  id                 String                @id @default(uuid()) @db.Uuid
+  tenantId           String                @db.Uuid
+  documentId         String                @db.Uuid
+  version            Int
+  state              KnowledgeVersionState @default(PROCESSING)
+  sourceFileName     String
+  mimeType           String
+  storageKey         String
+  checksumSha256     String
+  byteSize           Int
+  scanState          ScanState             @default(PENDING)
+  scanProvider       String?
+  extractionErrorCode String?
+  publishedAt        DateTime?             @db.Timestamptz
+  publishedByUserId  String?               @db.Uuid
+  retiredAt          DateTime?             @db.Timestamptz
+  createdAt          DateTime              @default(now()) @db.Timestamptz
+  tenant             Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  document           KnowledgeDocument     @relation(fields: [tenantId, documentId], references: [tenantId, id], onDelete: Restrict)
+  publishedBy        User?                 @relation("KnowledgePublisher", fields: [publishedByUserId], references: [id], onDelete: SetNull)
+  chunks             KnowledgeChunk[]
+
+  @@unique([tenantId, documentId, version])
+  @@unique([tenantId, id])
+  @@index([tenantId, state, publishedAt])
+}
+
+model KnowledgeChunk {
+  id          String                   @id @default(uuid()) @db.Uuid
+  tenantId    String                   @db.Uuid
+  versionId   String                   @db.Uuid
+  ordinal     Int
+  heading     String?
+  content     String
+  tokenCount  Int
+  embedding   Json?
+  createdAt   DateTime                 @default(now()) @db.Timestamptz
+  tenant      Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  version     KnowledgeDocumentVersion @relation(fields: [tenantId, versionId], references: [tenantId, id], onDelete: Restrict)
+  citations   AIInteractionCitation[]
+
+  @@unique([tenantId, versionId, ordinal])
+  @@unique([tenantId, id])
+  @@index([tenantId, versionId])
+}
+
+model AIConversation {
+  id             String               @id @default(uuid()) @db.Uuid
+  tenantId       String               @db.Uuid
+  employeeId     String               @db.Uuid
+  portalAccessId String               @db.Uuid
+  title          String?
+  expiresAt      DateTime             @db.Timestamptz
+  createdAt      DateTime             @default(now()) @db.Timestamptz
+  updatedAt      DateTime             @updatedAt @db.Timestamptz
+  tenant         Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee       Employee             @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  portalAccess   EmployeePortalAccess @relation(fields: [tenantId, portalAccessId], references: [tenantId, id], onDelete: Restrict)
+  interactions   AIInteraction[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId, updatedAt(sort: Desc)])
+  @@index([tenantId, expiresAt])
+}
+
+model AIInteraction {
+  id                   String               @id @default(uuid()) @db.Uuid
+  tenantId             String               @db.Uuid
+  conversationId       String               @db.Uuid
+  employeeId           String               @db.Uuid
+  actorUserId          String?              @db.Uuid
+  provider             String
+  model                String
+  promptVersion        String
+  questionRedacted     String
+  response             Json
+  outcome              AIInteractionOutcome
+  inputTokens          Int                  @default(0)
+  outputTokens         Int                  @default(0)
+  costMicros           Int                  @default(0)
+  latencyMs            Int
+  reviewerFeedback     String?
+  createdAt            DateTime             @default(now()) @db.Timestamptz
+  tenant               Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  conversation         AIConversation       @relation(fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Restrict)
+  employee             Employee             @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  actor                User?                @relation("AIInteractionActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  citations            AIInteractionCitation[]
+  actions              AIActionProposal[]
+  helpRequests         EmployeeHelpRequest[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId, createdAt(sort: Desc)])
+  @@index([tenantId, createdAt])
+}
+
+model AIInteractionCitation {
+  tenantId      String         @db.Uuid
+  interactionId String         @db.Uuid
+  chunkId       String         @db.Uuid
+  excerpt       String
+  rank          Int
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  interaction   AIInteraction  @relation(fields: [tenantId, interactionId], references: [tenantId, id], onDelete: Restrict)
+  chunk         KnowledgeChunk @relation(fields: [tenantId, chunkId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, interactionId, chunkId])
+  @@index([tenantId, chunkId])
+}
+
+model AIActionProposal {
+  id             String         @id @default(uuid()) @db.Uuid
+  tenantId       String         @db.Uuid
+  interactionId  String         @db.Uuid
+  employeeId     String         @db.Uuid
+  type           AIActionType
+  status         AIActionStatus @default(PROPOSED)
+  label          String
+  payload        Json
+  result         Json?
+  idempotencyKey String?
+  version        Int            @default(1)
+  expiresAt      DateTime       @db.Timestamptz
+  confirmedAt    DateTime?      @db.Timestamptz
+  executedAt     DateTime?      @db.Timestamptz
+  createdAt      DateTime       @default(now()) @db.Timestamptz
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  interaction    AIInteraction  @relation(fields: [tenantId, interactionId], references: [tenantId, id], onDelete: Restrict)
+  employee       Employee       @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, employeeId, status])
+  @@index([tenantId, expiresAt])
+}
+
+model EmployeeHelpRequest {
+  id                  String            @id @default(uuid()) @db.Uuid
+  tenantId            String            @db.Uuid
+  employeeId          String            @db.Uuid
+  interactionId       String?           @db.Uuid
+  type                HelpRequestType   @default(GENERAL)
+  status              HelpRequestStatus @default(OPEN)
+  subject             String
+  descriptionRedacted String
+  assignedRole        String            @default("HR_ADMIN")
+  resolvedAt          DateTime?         @db.Timestamptz
+  createdAt           DateTime          @default(now()) @db.Timestamptz
+  updatedAt           DateTime          @updatedAt @db.Timestamptz
+  tenant              Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee            Employee          @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  interaction         AIInteraction?    @relation(fields: [tenantId, interactionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, assignedRole, status])
+}
+
+model NotificationTemplate {
+  id               String                    @id @default(uuid()) @db.Uuid
+  tenantId         String                    @db.Uuid
+  key              String
+  version          Int
+  name             String
+  channel          NotificationChannel       @default(EMAIL)
+  subjectTemplate  String
+  bodyTemplate     String
+  state            NotificationTemplateState @default(DRAFT)
+  approvedAt       DateTime?                 @db.Timestamptz
+  approvedByUserId String?                   @db.Uuid
+  createdAt        DateTime                  @default(now()) @db.Timestamptz
+  tenant           Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  approvedBy       User?                     @relation("NotificationTemplateApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  rules            AutomationRule[]
+  deliveries       NotificationDelivery[]
+
+  @@unique([tenantId, key, version])
+  @@unique([tenantId, id])
+  @@index([tenantId, state])
+}
+
+model AutomationRule {
+  id                     String               @id @default(uuid()) @db.Uuid
+  tenantId               String               @db.Uuid
+  name                   String
+  trigger                AutomationTrigger
+  action                 AutomationAction
+  enabled                Boolean              @default(false)
+  config                 Json
+  notificationTemplateId String?              @db.Uuid
+  version                Int                  @default(1)
+  createdAt              DateTime             @default(now()) @db.Timestamptz
+  updatedAt              DateTime             @updatedAt @db.Timestamptz
+  tenant                 Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  notificationTemplate   NotificationTemplate? @relation(fields: [tenantId, notificationTemplateId], references: [tenantId, id], onDelete: Restrict)
+  runs                   AutomationRun[]
+  deliveries             NotificationDelivery[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, id])
+  @@index([tenantId, enabled, trigger])
+}
+
+model AutomationRun {
+  id             String              @id @default(uuid()) @db.Uuid
+  tenantId       String              @db.Uuid
+  ruleId         String?             @db.Uuid
+  trigger        AutomationTrigger
+  status         AutomationRunStatus @default(RUNNING)
+  idempotencyKey String
+  attempt        Int                 @default(1)
+  input          Json?
+  output         Json?
+  errorCode      String?
+  scheduledAt    DateTime            @db.Timestamptz
+  startedAt      DateTime            @default(now()) @db.Timestamptz
+  completedAt    DateTime?           @db.Timestamptz
+  tenant         Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  rule           AutomationRule?     @relation(fields: [tenantId, ruleId], references: [tenantId, id], onDelete: Restrict)
+  deliveries     NotificationDelivery[]
+
+  @@unique([tenantId, idempotencyKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, status, scheduledAt])
+}
+
+model NotificationDelivery {
+  id                String              @id @default(uuid()) @db.Uuid
+  tenantId          String              @db.Uuid
+  ruleId            String?             @db.Uuid
+  runId             String?             @db.Uuid
+  templateId        String              @db.Uuid
+  employeeId        String?             @db.Uuid
+  taskId            String?             @db.Uuid
+  recipientUserId   String?             @db.Uuid
+  channel           NotificationChannel @default(EMAIL)
+  state             NotificationState   @default(PENDING)
+  dedupeKey         String
+  providerMessageId String?
+  attempts          Int                 @default(0)
+  nextAttemptAt     DateTime?           @db.Timestamptz
+  sentAt            DateTime?           @db.Timestamptz
+  acknowledgedAt    DateTime?           @db.Timestamptz
+  lastErrorCode     String?
+  createdAt         DateTime            @default(now()) @db.Timestamptz
+  updatedAt         DateTime            @updatedAt @db.Timestamptz
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  rule              AutomationRule?     @relation(fields: [tenantId, ruleId], references: [tenantId, id], onDelete: Restrict)
+  run               AutomationRun?      @relation(fields: [tenantId, runId], references: [tenantId, id], onDelete: Restrict)
+  template          NotificationTemplate @relation(fields: [tenantId, templateId], references: [tenantId, id], onDelete: Restrict)
+  employee          Employee?           @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  task              TaskInstance?       @relation(fields: [tenantId, taskId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, dedupeKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, state, nextAttemptAt])
+  @@index([tenantId, employeeId, createdAt(sort: Desc)])
+}
+
+model RecruitingConnection {
+  id                    String                    @id @default(uuid()) @db.Uuid
+  tenantId              String                    @db.Uuid
+  provider              RecruitingProvider
+  name                  String
+  state                 RecruitingConnectionState @default(DRAFT)
+  credentialsCiphertext String?
+  config                Json
+  cursor                String?
+  lastHealthyAt         DateTime?                 @db.Timestamptz
+  lastErrorCode         String?
+  createdAt             DateTime                  @default(now()) @db.Timestamptz
+  updatedAt             DateTime                  @updatedAt @db.Timestamptz
+  tenant                Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  applications          Application[]
+  events                RecruitingIntegrationEvent[]
+
+  @@unique([tenantId, provider, name])
+  @@unique([tenantId, id])
+  @@index([tenantId, state, provider])
+}
+
+model JobRequisition {
+  id             String           @id @default(uuid()) @db.Uuid
+  tenantId       String           @db.Uuid
+  externalId     String?
+  sourceProvider RecruitingProvider
+  title          String
+  departmentName String
+  locationName   String
+  employmentType String
+  state          RequisitionState @default(OPEN)
+  description    String
+  version        Int              @default(1)
+  openedAt       DateTime         @default(now()) @db.Timestamptz
+  closedAt       DateTime?        @db.Timestamptz
+  createdAt      DateTime         @default(now()) @db.Timestamptz
+  updatedAt      DateTime         @updatedAt @db.Timestamptz
+  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  criteria       QualificationCriterion[]
+  applications   Application[]
+  interviewPlans InterviewPlan[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, sourceProvider, externalId])
+  @@index([tenantId, state, openedAt(sort: Desc)])
+}
+
+model QualificationCriterion {
+  id            String              @id @default(uuid()) @db.Uuid
+  tenantId      String              @db.Uuid
+  requisitionId String              @db.Uuid
+  key           String
+  label         String
+  description   String
+  importance    CriterionImportance
+  sortOrder     Int
+  active        Boolean             @default(true)
+  createdAt     DateTime            @default(now()) @db.Timestamptz
+  updatedAt     DateTime            @updatedAt @db.Timestamptz
+  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  requisition   JobRequisition      @relation(fields: [tenantId, requisitionId], references: [tenantId, id], onDelete: Restrict)
+  findings      CandidateEvidenceFinding[]
+
+  @@unique([tenantId, requisitionId, key])
+  @@unique([tenantId, id])
+  @@index([tenantId, requisitionId, sortOrder])
+}
+
+model Candidate {
+  id                 String        @id @default(uuid()) @db.Uuid
+  tenantId           String        @db.Uuid
+  externalCandidateId String
+  sourceProvider     RecruitingProvider
+  displayName        String
+  emailHash          String?
+  profileCiphertext  String?
+  retentionExpiresAt DateTime      @db.Timestamptz
+  consentRecordedAt  DateTime?     @db.Timestamptz
+  anonymizedAt       DateTime?     @db.Timestamptz
+  createdAt          DateTime      @default(now()) @db.Timestamptz
+  updatedAt          DateTime      @updatedAt @db.Timestamptz
+  tenant             Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  applications       Application[]
+  documents          CandidateDocument[]
+
+  @@unique([tenantId, sourceProvider, externalCandidateId])
+  @@unique([tenantId, id])
+  @@index([tenantId, retentionExpiresAt])
+  @@index([tenantId, emailHash])
+}
+
+model Application {
+  id                    String             @id @default(uuid()) @db.Uuid
+  tenantId              String             @db.Uuid
+  connectionId          String?            @db.Uuid
+  requisitionId         String             @db.Uuid
+  candidateId           String             @db.Uuid
+  externalApplicationId String
+  sourceProvider        RecruitingProvider
+  sourceLabel           String
+  stage                 ApplicationStage   @default(NEW)
+  version               Int                @default(1)
+  appliedAt             DateTime           @db.Timestamptz
+  lastSyncedAt          DateTime           @default(now()) @db.Timestamptz
+  createdAt             DateTime           @default(now()) @db.Timestamptz
+  updatedAt             DateTime           @updatedAt @db.Timestamptz
+  tenant                Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  connection            RecruitingConnection? @relation(fields: [tenantId, connectionId], references: [tenantId, id], onDelete: Restrict)
+  requisition           JobRequisition     @relation(fields: [tenantId, requisitionId], references: [tenantId, id], onDelete: Restrict)
+  candidate             Candidate          @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  documents             CandidateDocument[]
+  evidenceRuns          CandidateEvidenceRun[]
+  interviewPlans        InterviewPlan[]
+  events                RecruitingIntegrationEvent[]
+  approvals             RecruitingApproval[]
+  hiringHandoff         HiringHandoff?
+
+  @@unique([tenantId, sourceProvider, externalApplicationId])
+  @@unique([tenantId, id])
+  @@index([tenantId, requisitionId, stage])
+  @@index([tenantId, candidateId, appliedAt(sort: Desc)])
+}
+
+model CandidateDocument {
+  id             String                 @id @default(uuid()) @db.Uuid
+  tenantId       String                 @db.Uuid
+  candidateId    String                 @db.Uuid
+  applicationId  String                 @db.Uuid
+  type           CandidateDocumentType
+  state          CandidateDocumentState @default(PROCESSING)
+  sourceFileName String
+  mimeType       String
+  storageKey     String
+  checksumSha256 String
+  byteSize       Int
+  warnings       String[]               @default([])
+  createdAt      DateTime               @default(now()) @db.Timestamptz
+  updatedAt      DateTime               @updatedAt @db.Timestamptz
+  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  candidate      Candidate              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  application    Application            @relation(fields: [tenantId, applicationId], references: [tenantId, id], onDelete: Restrict)
+  segments       CandidateDocumentSegment[]
+
+  @@unique([tenantId, checksumSha256])
+  @@unique([tenantId, id])
+  @@index([tenantId, applicationId, state])
+}
+
+model CandidateDocumentSegment {
+  id         String            @id @default(uuid()) @db.Uuid
+  tenantId   String            @db.Uuid
+  documentId String            @db.Uuid
+  ordinal    Int
+  heading    String?
+  content    String
+  createdAt  DateTime          @default(now()) @db.Timestamptz
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  document   CandidateDocument @relation(fields: [tenantId, documentId], references: [tenantId, id], onDelete: Restrict)
+  citations  CandidateEvidenceCitation[]
+
+  @@unique([tenantId, documentId, ordinal])
+  @@unique([tenantId, id])
+  @@index([tenantId, documentId])
+}
+
+model CandidateEvidenceRun {
+  id            String            @id @default(uuid()) @db.Uuid
+  tenantId      String            @db.Uuid
+  applicationId String            @db.Uuid
+  status        EvidenceRunStatus @default(RUNNING)
+  provider      String
+  model         String
+  promptVersion String
+  inputTokens   Int               @default(0)
+  outputTokens  Int               @default(0)
+  costMicros    Int               @default(0)
+  latencyMs     Int               @default(0)
+  warnings      String[]          @default([])
+  errorCode     String?
+  createdAt     DateTime          @default(now()) @db.Timestamptz
+  completedAt   DateTime?         @db.Timestamptz
+  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  application   Application       @relation(fields: [tenantId, applicationId], references: [tenantId, id], onDelete: Restrict)
+  findings      CandidateEvidenceFinding[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, applicationId, createdAt(sort: Desc)])
+  @@index([tenantId, status, createdAt])
+}
+
+model CandidateEvidenceFinding {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.Uuid
+  runId       String           @db.Uuid
+  criterionId String           @db.Uuid
+  decision    EvidenceDecision
+  rationale   String
+  confidence  Float
+  createdAt   DateTime         @default(now()) @db.Timestamptz
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  run         CandidateEvidenceRun @relation(fields: [tenantId, runId], references: [tenantId, id], onDelete: Restrict)
+  criterion   QualificationCriterion @relation(fields: [tenantId, criterionId], references: [tenantId, id], onDelete: Restrict)
+  citations   CandidateEvidenceCitation[]
+  review      ScreeningReview?
+
+  @@unique([tenantId, runId, criterionId])
+  @@unique([tenantId, id])
+  @@index([tenantId, criterionId, decision])
+}
+
+model CandidateEvidenceCitation {
+  tenantId  String                   @db.Uuid
+  findingId String                   @db.Uuid
+  segmentId String                   @db.Uuid
+  excerpt   String
+  rank      Int
+  tenant    Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  finding   CandidateEvidenceFinding @relation(fields: [tenantId, findingId], references: [tenantId, id], onDelete: Restrict)
+  segment   CandidateDocumentSegment @relation(fields: [tenantId, segmentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@id([tenantId, findingId, segmentId])
+  @@index([tenantId, segmentId])
+}
+
+model ScreeningReview {
+  id               String                    @id @default(uuid()) @db.Uuid
+  tenantId         String                    @db.Uuid
+  findingId        String                    @db.Uuid
+  reviewerUserId   String                    @db.Uuid
+  decision         ScreeningReviewDecision
+  overrideDecision EvidenceDecision?
+  reason           String
+  createdAt        DateTime                  @default(now()) @db.Timestamptz
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz
+  tenant           Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  finding          CandidateEvidenceFinding  @relation(fields: [tenantId, findingId], references: [tenantId, id], onDelete: Restrict)
+  reviewer         User                      @relation("ScreeningReviewer", fields: [reviewerUserId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, findingId])
+  @@unique([tenantId, id])
+  @@index([tenantId, reviewerUserId, createdAt(sort: Desc)])
+}
+
+model InterviewPlan {
+  id               String             @id @default(uuid()) @db.Uuid
+  tenantId         String             @db.Uuid
+  requisitionId    String             @db.Uuid
+  applicationId    String             @db.Uuid
+  state            InterviewPlanState @default(DRAFT)
+  version          Int                @default(1)
+  kit              Json
+  scheduledStart   DateTime?          @db.Timestamptz
+  scheduledEnd     DateTime?          @db.Timestamptz
+  approvedByUserId String?            @db.Uuid
+  approvedAt       DateTime?          @db.Timestamptz
+  createdAt        DateTime           @default(now()) @db.Timestamptz
+  updatedAt        DateTime           @updatedAt @db.Timestamptz
+  tenant           Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  requisition      JobRequisition     @relation(fields: [tenantId, requisitionId], references: [tenantId, id], onDelete: Restrict)
+  application      Application        @relation(fields: [tenantId, applicationId], references: [tenantId, id], onDelete: Restrict)
+  approvedBy       User?              @relation("InterviewPlanApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, applicationId])
+  @@index([tenantId, state, scheduledStart])
+}
+
+model RecruitingIntegrationEvent {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  tenantId              String                 @db.Uuid
+  connectionId          String?                @db.Uuid
+  applicationId         String?                @db.Uuid
+  provider              RecruitingProvider
+  providerEventId       String
+  eventType             String
+  status                IntegrationEventStatus @default(RECEIVED)
+  payloadHash           String
+  payloadCiphertext     String?
+  errorCode             String?
+  receivedAt            DateTime               @default(now()) @db.Timestamptz
+  processedAt           DateTime?              @db.Timestamptz
+  tenant                Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  connection            RecruitingConnection?  @relation(fields: [tenantId, connectionId], references: [tenantId, id], onDelete: Restrict)
+  application           Application?            @relation(fields: [tenantId, applicationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, provider, providerEventId])
+  @@unique([tenantId, id])
+  @@index([tenantId, status, receivedAt])
+}
+
+model RecruitingApproval {
+  id                String                    @id @default(uuid()) @db.Uuid
+  tenantId          String                    @db.Uuid
+  applicationId     String                    @db.Uuid
+  type              RecruitingApprovalType
+  status            RecruitingApprovalStatus @default(PROPOSED)
+  requestedByUserId String?                   @db.Uuid
+  decidedByUserId   String?                   @db.Uuid
+  payload           Json
+  reason            String?
+  version           Int                       @default(1)
+  expiresAt         DateTime                  @db.Timestamptz
+  decidedAt         DateTime?                 @db.Timestamptz
+  executedAt        DateTime?                 @db.Timestamptz
+  createdAt         DateTime                  @default(now()) @db.Timestamptz
+  updatedAt         DateTime                  @updatedAt @db.Timestamptz
+  tenant            Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  application       Application               @relation(fields: [tenantId, applicationId], references: [tenantId, id], onDelete: Restrict)
+  requestedBy       User?                     @relation("RecruitingApprovalRequester", fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  decidedBy         User?                     @relation("RecruitingApprovalDecider", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, status, expiresAt])
+  @@index([tenantId, applicationId, type])
+}
+
+model HiringHandoff {
+  id                        String              @id @default(uuid()) @db.Uuid
+  tenantId                  String              @db.Uuid
+  applicationId             String              @db.Uuid
+  employeeId                String?             @db.Uuid
+  workflowTemplateVersionId String               @db.Uuid
+  status                    HiringHandoffStatus @default(PREVIEWED)
+  proposedEmployee          Json
+  idempotencyKey            String
+  createdAt                 DateTime            @default(now()) @db.Timestamptz
+  updatedAt                 DateTime            @updatedAt @db.Timestamptz
+  executedAt                DateTime?           @db.Timestamptz
+  tenant                    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  application               Application         @relation(fields: [tenantId, applicationId], references: [tenantId, id], onDelete: Restrict)
+  employee                  Employee?           @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  workflowTemplateVersion   TemplateVersion     @relation(fields: [tenantId, workflowTemplateVersionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, applicationId])
+  @@unique([tenantId, employeeId])
+  @@unique([tenantId, idempotencyKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, status, createdAt])
+}

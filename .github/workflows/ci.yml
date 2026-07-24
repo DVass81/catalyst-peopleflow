@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: catalyst
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/catalyst
+      CATALYST_DEMO_MODE: "true"
+      CATALYST_DEMO_TENANT_ID: 00000000-0000-4000-8000-000000000001
+      CATALYST_DEMO_USER_ID: 00000000-0000-4000-8000-000000000101
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/pilot-streamlit/requirements.txt
+      - run: python -m pip install -r apps/pilot-streamlit/requirements.txt
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:migrate:deploy
+      - run: npm run db:seed
+      - name: Verify PostgreSQL tenant isolation and immutable audit history
+        run: psql "$DATABASE_URL" -f tests/database/tenant-isolation.sql
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+        env:
+          CATALYST_DEMO_DOCUMENT_SCANNER: "true"
+      - run: python -m py_compile apps/pilot-streamlit/streamlit_app.py
+      - run: python -m unittest apps/pilot-streamlit/test_streamlit_app.py
+      - run: python -m json.tool fixtures/manufacturing-demo.json
+      - run: python -m json.tool fixtures/recruiting-demo.json
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+
+
