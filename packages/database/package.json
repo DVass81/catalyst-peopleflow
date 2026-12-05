@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.3"
+    "@prisma/client": "^7.9.0"
   },
   "devDependencies": {
     "prisma": "^6.16.3",
